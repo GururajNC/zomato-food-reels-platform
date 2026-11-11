@@ -8,6 +8,8 @@ import Home from '../pages/general/Home.jsx'
 import Saved from '../pages/general/Saved.jsx'
 import Createfoodpartner from '../pages/food-partner/createfoodpartner.jsx';
 import Profile from '../pages/food-partner/profile.jsx';
+import UserProfile from '../pages/general/UserProfile.jsx';
+import Orders from '../pages/general/Orders.jsx'; // Add the user's order-status page to the app routes.
 
 const appRouter = () => {
   return (
@@ -16,6 +18,8 @@ const appRouter = () => {
             <Routes>
                  <Route path="/user/register" element={ <UserRegister/>} />
                  <Route path="/user/login" element={<UserLogin/>} />
+                 <Route path="/user/profile" element={<UserProfile/>} />
+                 <Route path="/user/orders" element={<Orders/>} />
                  <Route path="/food-partner/register" element ={<PartnerRegister/>} />
                  <Route path="/food-partner/login" element = {<PartnerLogin/>} />
                  <Route path="/" element = {<Home/>} />

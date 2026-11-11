@@ -7,12 +7,41 @@ html, body {
   padding: 0;
 }
 .reels-container {
+  position: relative;
   height: 100vh;
   width: 100%;
   overflow-y: scroll;
   scroll-snap-type: y mandatory;
   -webkit-overflow-scrolling: touch;
   background: #000;
+}
+
+.reel-topbar {
+  position: fixed;
+  z-index: 80;
+  top: 0;
+  left: 0;
+  right: 0;
+  min-height: 58px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #fff;
+  background: linear-gradient(180deg, rgba(0,0,0,.78), rgba(0,0,0,.12));
+}
+.reel-brand { color: #fff; text-decoration: none; font-weight: 800; letter-spacing: .3px; white-space: nowrap }
+.reel-top-actions { display: flex; align-items: center; gap: 14px }
+.reel-top-actions a { color: #fff; text-decoration: none; font-size: 13px; font-weight: 650; white-space: nowrap }
+.reel-top-actions .partner-cta { padding: 9px 12px; border-radius: 999px; background: #11b8be; color: #041014 }
+
+@media (max-width: 560px) {
+  .reel-topbar { padding: 0 10px; min-height: 54px }
+  .reel-brand { font-size: 13px }
+  .reel-top-actions { gap: 8px }
+  .reel-top-actions a { font-size: 11px }
+  .reel-top-actions .partner-cta { padding: 8px }
 }
 
 .reel-item {
@@ -24,6 +53,24 @@ html, body {
   align-items: center;
   justify-content: center;
   background: #000;
+}
+
+.feed-state {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  text-align: center;
+}
+
+.feed-state h2,
+.feed-state p {
+  margin: 0;
 }
 
 .reel-video {
@@ -126,9 +173,9 @@ html, body {
   right: 12px;
   bottom: 12px;
   height: 64px;
-  display: flex;
+  display: grid; /* Give Home, Saved, and Profile equal column widths. */
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* Space all three destinations evenly. */
   align-items: center;
-  justify-content: space-around;
   background: rgba(255,255,255,0.06);
   z-index: 50;
   border-radius: 18px;
@@ -136,11 +183,13 @@ html, body {
   border: 1px solid rgba(255,255,255,0.05);
 }
 
-.nav-btn { display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; text-decoration:none }
+.nav-btn { display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; text-decoration:none } /* Center each bottom navigation destination. */
+.nav-btn.active { color:#35d6c7; } /* Highlight the current destination. */
+.nav-icon { font-size:22px; line-height:1; } /* Keep the three navigation icons the same visual size. */
 .nav-label { font-size:12px; color:#ddd; margin-top:6px }
 
 /* Saved page styles */
-.saved-page { min-height:100vh; background:#000; color:#fff; padding:16px }
+.saved-page { min-height:100vh; background:#000; color:#fff; padding:16px 16px 100px }
 .saved-header { display:flex; justify-content:space-between; align-items:center }
 .saved-list { margin-top:12px }
 .empty-saved { padding:40px; text-align:center; color:#888 }
@@ -149,3 +198,121 @@ html, body {
 .saved-meta { flex:1 }
 .saved-desc { color:#ddd }
 .small-btn { padding:6px 10px; border-radius:6px; background:#5b5b5b; color:#fff; border:0 }
+
+.account-page { min-height:100vh; box-sizing:border-box; display:grid; place-items:center; padding:24px; background:#080d19; color:#fff; font-family:system-ui,sans-serif }
+.account-card { width:min(100%,480px); box-sizing:border-box; padding:28px; border:1px solid #202b3e; border-radius:20px; background:#0c1424 }
+.account-card h1 { margin:22px 0 }
+.account-back { color:#9fc5e7; text-decoration:none }
+.account-card p { display:flex; justify-content:space-between; gap:18px; padding:14px 0; border-bottom:1px solid #202b3e }
+.account-card p span { overflow-wrap:anywhere; text-align:right }
+.account-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px }
+.account-actions button { border:0; cursor:pointer; font:inherit }
+.reel-top-actions button { border:0; padding:8px 10px; color:#fff; background:transparent; font:inherit; cursor:pointer; white-space:nowrap; } /* Style header logout as a simple account action. */
+.reel-partner-actions { display:flex; align-items:center; gap:8px; } /* Keep store and follow controls together beside reel details. */
+.reel-follow-button { border:0; cursor:pointer; font:inherit; } /* Make the follow control match the store link. */
+.reel-action-error { position:fixed; z-index:90; top:66px; left:50%; transform:translateX(-50%); padding:10px 14px; border-radius:10px; color:#fff; background:#8d2737; } /* Keep reel-action errors visible below the top header. */
+.partner-profile-page { min-height:100vh; box-sizing:border-box; padding:28px 16px 100px; color:#fff; background:#080d19; font-family:system-ui,sans-serif; } /* Create a dark responsive partner profile page. */
+.partner-profile-card { width:min(100%,900px); box-sizing:border-box; margin:0 auto; padding:24px; border:1px solid #202b3e; border-radius:20px; background:#0c1424; } /* Center the partner's public profile content. */
+.partner-profile-heading { display:flex; align-items:center; gap:22px; margin:28px 0; } /* Place the partner avatar next to its business details. */
+.partner-avatar { display:grid; flex:0 0 100px; width:100px; height:100px; place-items:center; border-radius:50%; color:#fff; background:linear-gradient(135deg,#fb7185,#f59e0b); font-size:40px; font-weight:800; } /* Use a simple branded placeholder avatar. */
+.partner-profile-info h1 { margin:0 0 5px; } /* Keep the partner name aligned with the profile header. */
+.partner-profile-info > p { margin:4px 0 14px; color:#aabbd1; } /* Make the partner location easy to scan. */
+.partner-profile-stats { display:flex; align-items:baseline; gap:8px; margin-bottom:14px; } /* Align follower and reel totals in one row. */
+.partner-profile-stats strong:not(:first-child) { margin-left:14px; } /* Separate the reels total from followers. */
+.partner-profile-stats span { color:#aabbd1; } /* Distinguish stat labels from their values. */
+.partner-follow-profile { border:0; cursor:pointer; font:inherit; } /* Keep the profile follow button consistent with reel actions. */
+.partner-reels-title { padding-top:18px; border-top:1px solid #202b3e; } /* Separate partner information from published reels. */
+.partner-reel-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:14px; } /* Adapt the reel grid to available screen width. */
+.partner-reel-tile { min-width:0; padding:10px; border:1px solid #202b3e; border-radius:14px; background:#0a1220; } /* Frame each partner reel as a clean tile. */
+.partner-reel-tile video { width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:10px; background:#000; } /* Keep all reel previews in a vertical video shape. */
+.partner-reel-tile strong { display:block; margin-top:9px; } /* Emphasize the food item name. */
+.partner-reel-tile p { margin:5px 0; color:#aabbd1; } /* Make descriptions secondary to the reel. */
+@media(max-width:520px) { .partner-profile-card { padding:18px; } .partner-profile-heading { gap:14px; } .partner-avatar { flex-basis:76px; width:76px; height:76px; font-size:32px; } } /* Fit profile information on narrow phone screens. */
+.order-modal-backdrop { position:fixed; z-index:120; inset:0; display:grid; place-items:center; padding:16px; background:rgba(0,0,0,.76); } /* Cover the reel feed while checkout is open. */
+.order-modal { position:relative; box-sizing:border-box; width:min(100%,480px); max-height:90vh; overflow:auto; padding:24px; border:1px solid #26354b; border-radius:18px; color:#fff; background:#0c1424; box-shadow:0 18px 60px rgba(0,0,0,.5); } /* Keep the checkout readable on phone and desktop screens. */
+.order-modal h2 { margin:0 36px 8px 0; } /* Leave room for the close button beside the heading. */
+.order-modal-close { position:absolute; top:14px; right:14px; border:0; color:#fff; background:transparent; font-size:28px; cursor:pointer; } /* Provide a clear close action. */
+.order-price,.order-total { color:#5eead4; font-weight:700; } /* Emphasize the known price or total. */
+.order-form { display:grid; gap:12px; margin-top:18px; } /* Stack checkout fields for a convenient mobile form. */
+.order-form label { display:grid; gap:6px; color:#b8c8dc; font-size:14px; } /* Keep field labels aligned with their controls. */
+.order-form input,.order-form textarea { box-sizing:border-box; width:100%; padding:11px; border:1px solid #26354b; border-radius:9px; color:#fff; background:#07101e; font:inherit; } /* Use consistent high-contrast checkout fields. */
+.order-form textarea { min-height:74px; resize:vertical; } /* Give address and note fields enough room. */
+.order-submit { justify-self:start; border:0; cursor:pointer; font:inherit; } /* Make place-order action clear and keyboard accessible. */
+.order-confirmation { padding:14px 0 6px; } /* Space the success state inside the checkout dialog. */
+.order-error { padding:10px; border-radius:9px; color:#ffc1c1; background:rgba(239,68,68,.12); } /* Show checkout errors without hiding form fields. */
+.account-card-wide > h1 { margin-bottom:20px; } /* Separate the order page title from the list. */
+.customer-order-list,.partner-order-list { display:grid; gap:14px; } /* Stack order cards with consistent spacing. */
+.customer-order-card,.partner-order-card { padding:16px; border:1px solid #202b3e; border-radius:14px; background:#0a1220; } /* Give every order clear visual boundaries. */
+.customer-order-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; } /* Align item and status while allowing narrow screens to wrap. */
+.customer-order-heading h2,.customer-order-heading h3 { margin:0 0 5px; } /* Keep order titles compact. */
+.customer-order-heading p { margin:0; color:#aabbd1; } /* Style partner and customer metadata as secondary text. */
+.order-status { display:inline-block; flex:0 0 auto; padding:6px 9px; border-radius:999px; color:#d1fae5; background:rgba(16,185,129,.15); text-transform:capitalize; } /* Make order status easy to spot. */
+.status-rejected,.status-cancelled { color:#fecaca; background:rgba(239,68,68,.16); } /* Mark rejected or cancelled orders in red. */
+.customer-order-card > p,.partner-order-card > p { margin:10px 0; overflow-wrap:anywhere; } /* Keep addresses and notes readable without overflow. */
+.partner-orders-panel { margin:0 0 20px; padding:16px; border:1px solid var(--border); border-radius:14px; background:rgba(0,0,0,.12); } /* Keep the partner inbox above the reel upload form. */
+.partner-orders-panel > h2 { display:flex; align-items:center; gap:9px; margin:0 0 14px; } /* Label the order queue and its pending count. */
+.partner-orders-panel > h2 span { padding:3px 8px; border-radius:999px; color:#062323; background:#5eead4; font-size:13px; } /* Highlight the number of active orders. */
+.partner-order-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; } /* Keep status updates usable on narrow screens. */
+.partner-order-actions select { padding:10px; border:1px solid #26354b; border-radius:9px; color:#fff; background:#07101e; } /* Match status selection to the dark dashboard. */
+.feed-tools { position:fixed; z-index:75; top:64px; left:50%; display:flex; width:min(94%,520px); gap:8px; transform:translateX(-50%); padding:8px; border:1px solid rgba(255,255,255,.14); border-radius:13px; background:rgba(8,13,25,.86); backdrop-filter:blur(12px); } /* Keep search and city selection above the active reel. */
+.feed-tools input,.feed-tools select { min-width:0; padding:9px 10px; border:1px solid rgba(255,255,255,.14); border-radius:9px; color:#fff; background:#101827; font:inherit; } /* Give the feed filters consistent high-contrast controls. */
+.feed-tools input { flex:1; } /* Let search use the remaining toolbar width. */
+.feed-tools select { max-width:38%; } /* Keep the city selector compact on phones. */
+.discussion-modal { max-height:82vh; } /* Allow long comment lists to scroll inside the dialog. */
+.discussion-modal h3 { margin:18px 0 8px; } /* Separate reviews and comments into readable groups. */
+.discussion-entry { padding:9px 0; border-bottom:1px solid #202b3e; } /* Separate saved comments and reviews. */
+.discussion-entry strong { color:#fff; } /* Emphasize the author and star rating. */
+.discussion-entry p { margin:5px 0 0; color:#c5d2e2; overflow-wrap:anywhere; } /* Keep user-submitted discussion readable. */
+.reel-rating { margin-top:8px; color:#fbbf24; } /* Highlight the food item's average customer rating. */
+.notification-panel { margin:14px 0 20px; padding:14px; border:1px solid #202b3e; border-radius:14px; background:#09111f; } /* Place live order updates in a compact inbox. */
+.notification-panel > h2 { display:flex; justify-content:space-between; gap:10px; margin:0 0 10px; font-size:18px; } /* Align inbox title and unread total. */
+.notification-panel > h2 span { color:#5eead4; font-size:13px; font-weight:600; } /* Highlight unread notifications. */
+.notification-item { display:grid; grid-template-columns:1fr auto; gap:4px 12px; padding:10px 0; border-top:1px solid #202b3e; } /* Keep message, timestamp, and action aligned. */
+.notification-item p { grid-column:1/-1; margin:0; } /* Let notification messages use the full row. */
+.notification-item small { color:#9aabc0; } /* Make notification timestamps secondary. */
+.notification-item button { grid-column:2; grid-row:2; border:0; color:#5eead4; background:transparent; cursor:pointer; } /* Make mark-read action compact. */
+.notification-item.unread { border-left:3px solid #5eead4; padding-left:9px; } /* Mark unread messages visually. */
+.notification-item.read { opacity:.75; } /* De-emphasize notifications the user has read. */
+.partner-dashboard { margin:0 0 20px; padding:16px; border:1px solid var(--border); border-radius:14px; background:rgba(0,0,0,.12); } /* Place partner analytics above the order queue. */
+.partner-dashboard > h2 { margin:0 0 12px; } /* Keep the dashboard title close to its metrics. */
+.partner-dashboard-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:9px; } /* Fit partner stat cards to desktop and phone widths. */
+.partner-stat-card { display:grid; gap:5px; padding:12px; border:1px solid #26354b; border-radius:11px; background:#0a1220; } /* Give each analytics number a compact card. */
+.partner-stat-card strong { font-size:20px; } /* Make the metric value easy to scan. */
+.partner-stat-card span { color:#aabbd1; font-size:13px; } /* Label the metric without competing with its value. */
+.order-review-form { display:grid; gap:9px; margin-top:14px; padding:12px; border:1px solid #26354b; border-radius:11px; } /* Group rating and written review fields. */
+.order-review-form h3 { margin:0; } /* Keep the review prompt compact. */
+.order-review-form label { display:grid; gap:6px; color:#aabbd1; } /* Align rating labels with form controls. */
+.order-review-form select,.order-review-form textarea { padding:9px; border:1px solid #26354b; border-radius:8px; color:#fff; background:#07101e; font:inherit; } /* Match review controls to the account theme. */
+.order-review-form textarea { min-height:65px; resize:vertical; } /* Leave room for a short written review. */
+@media(max-width:480px) { .feed-tools { top:60px; } .feed-tools input,.feed-tools select { padding:8px 7px; font-size:13px; } .discussion-modal { padding:20px 16px; } } /* Keep reel search and discussion usable on smaller phones. */
+.account-page-wide { display:block; padding:32px 16px; }
+.account-card-wide { width:min(100%,900px); margin:0 auto; }
+.account-profile-header { display:flex; align-items:center; justify-content:space-between; }
+.account-logout { border:1px solid #344158; border-radius:10px; padding:9px 13px; color:#fff; background:transparent; cursor:pointer; }
+.profile-summary { display:flex; align-items:center; gap:20px; margin:30px 0; }
+.profile-summary h1 { margin:0 0 6px; }
+.profile-summary p { margin:5px 0; padding:0; border:0; display:block; color:#aabbd1; }
+.profile-bio-preview { max-width:600px; white-space:pre-wrap; }
+.profile-avatar { flex:0 0 104px; width:104px; height:104px; border-radius:50%; object-fit:cover; background:#1b2940; }
+.profile-avatar-empty { display:grid; place-items:center; color:#fff; font-size:40px; }
+.profile-edit-form { display:grid; gap:10px; max-width:620px; padding:22px; border:1px solid #202b3e; border-radius:16px; background:#0a1220; }
+.profile-edit-form h2 { margin:0 0 8px; }
+.profile-edit-form label { color:#aabbd1; font-size:14px; }
+.profile-edit-form input:not([type="file"]),.profile-edit-form textarea { box-sizing:border-box; width:100%; padding:12px; border:1px solid #26354b; border-radius:10px; color:#fff; background:#07101e; font:inherit; }
+.profile-edit-form textarea { min-height:90px; resize:vertical; }
+.profile-edit-form input[type="file"] { max-width:100%; color:#c5d2e2; }
+.profile-edit-form small,.profile-muted { color:#9aabc0; }
+.profile-notice,.profile-error { margin:0; padding:10px; border-radius:8px; }
+.profile-notice { color:#b8f4d1; background:rgba(16,185,129,.12); }
+.profile-error { color:#ffc1c1; background:rgba(239,68,68,.12); }
+.profile-save { justify-self:start; border:0; cursor:pointer; font:inherit; }
+.liked-reels-section { margin-top:32px; }
+.liked-reels-section > h2 { display:flex; align-items:center; gap:10px; }
+.liked-reels-section > h2 span { color:#aabbd1; font-size:14px; }
+.liked-reels-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:14px; }
+.liked-reel-card { min-width:0; padding:10px; border:1px solid #202b3e; border-radius:14px; background:#0a1220; }
+.liked-reel-card video { width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:10px; background:#000; }
+.liked-reel-card h3 { margin:10px 0 4px; }
+.liked-reel-card p { display:block; padding:0; border:0; margin:4px 0 8px; color:#aabbd1; }
+.liked-reel-card small { color:#f5a7bd; }
+@media(max-width:520px) { .account-page-wide { padding:16px 10px; } .account-card-wide { padding:18px; } .profile-avatar { flex-basis:76px; width:76px; height:76px; } .profile-summary { gap:14px; } }

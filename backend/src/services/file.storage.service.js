@@ -19,12 +19,12 @@ cloudinary.config({
 // export default cloudinary;
 
 
-async function fileUpload(file) {
+async function fileUpload(file, resourceType = 'video') { // Reuse one Cloudinary uploader for reels and profile images.
   return new Promise((resolve,reject)=>{
     const stream = cloudinary.uploader.upload_stream
     (
       {
-        resource_type:'video'
+        resource_type: resourceType // Tell Cloudinary whether this buffer is a video or image.
       },
       (error,result)=>
         {

@@ -10,6 +10,8 @@ const userSchema = mongoose.Schema({
         require : true,
         unique : true
     },
+    profilePhoto: { type: String, default: '' }, // Store the user's Cloudinary profile image URL.
+    bio: { type: String, default: '', maxlength: 300 }, // Store a short editable profile biography.
     password : {
         type :String
     }

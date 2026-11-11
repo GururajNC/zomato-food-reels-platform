@@ -2,10 +2,42 @@ import userModel from "../models/user.model.js";
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
 import foodPartnerModel from "../models/foodPartner.model.js";
+import likeModel from "../models/like.model.js";
+import storageService from "../services/file.storage.service.js";
+
+async function getUserLikes(req, res) { // Return this user's liked reel records for the profile page.
+    const likes = await likeModel.find({ user: req.user._id }).sort({ createdAt: -1 }).populate('food'); // Load liked foods newest first and replace IDs with food data.
+    return res.json({ likedFoods: likes.filter((like) => like.food).map((like) => like.food) }); // Ignore deleted food records and return only usable reels.
+} // Finish loading liked reels.
+
+async function updateUserProfile(req, res) { // Save the editable name, bio, and optional photo for the signed-in user.
+    try { // Catch storage and database errors so the client receives a useful response.
+        const name = req.body.name?.trim(); // Remove extra spaces from the submitted name.
+        const bio = req.body.bio?.trim() ?? req.user.bio ?? ''; // Keep the saved bio if the request omits it.
+        if (!name) return res.status(400).json({ message: 'Name is required.' }); // Require a name before saving profile edits.
+        if (name.length > 80) return res.status(400).json({ message: 'Name must be 80 characters or fewer.' }); // Keep names within the profile limit.
+        if (bio.length > 300) return res.status(400).json({ message: 'Bio must be 300 characters or fewer.' }); // Keep bios within the profile limit.
+
+        let profilePhoto = req.user.profilePhoto || ''; // Preserve the current photo when no replacement is uploaded.
+        if (req.file) { // Upload only when the user selected a new profile image.
+            const uploaded = await storageService.fileUpload(req.file.buffer, 'image'); // Store the image in Cloudinary's image resource type.
+            profilePhoto = uploaded.secure_url; // Save the secure public URL returned by Cloudinary.
+        } // Finish optional photo upload.
+        req.user.fullName = name; // Update the user's display name.
+        req.user.bio = bio; // Update the user's biography.
+        req.user.profilePhoto = profilePhoto; // Update the user's photo URL.
+        await req.user.save(); // Persist all profile edits in MongoDB.
+        return res.json({ user: { id: req.user._id, name: req.user.fullName, email: req.user.email, bio: req.user.bio, profilePhoto: req.user.profilePhoto } }); // Return public profile fields without the password.
+    } catch (error) { // Handle Cloudinary or MongoDB failures.
+        console.error('[auth] profile update failed:', error.message); // Keep a concise server-side diagnostic.
+        return res.status(500).json({ message: 'Could not update your profile.' }); // Tell the page the save failed.
+    } // Finish profile update error handling.
+} // Finish editing the user profile.
 
 async function registerUser(req,res){
 
     try {
+        console.info("[auth] user registration request received");
 
         const {fullName,email,password} = req.body;
         const checkUser = await userModel.findOne({email});
@@ -26,10 +58,12 @@ async function registerUser(req,res){
         // console.log(user.fullName);
         
         const token = jwt.sign({
-            id: user._id
+            id: user._id, // Identify the account stored in this signed-in session.
+            role: 'user' // Prevent the session from being mistaken for a food partner.
         },process.env.JWT_TOKEN);
 
         res.cookie("token",token);
+        console.info("[auth] user registration succeeded");
 
         res.status(201).json({
             message:"user registered",
@@ -43,7 +77,24 @@ async function registerUser(req,res){
         
             
     } catch (error) {
-            console.log("error in auth");  
+            console.error("[auth] user registration failed:", {
+                name: error.name,
+                code: error.code ?? null
+            });
+
+            if (error.code === 11000) {
+                return res.status(409).json({ message: "user already exist" });
+            }
+
+            return res.status(500).json({
+                message: "unable to register user",
+                ...(process.env.NODE_ENV !== "production" && {
+                    diagnostic: {
+                        name: error.name,
+                        code: error.code ?? null
+                    }
+                })
+            });
     }
    
 }
@@ -71,6 +122,7 @@ async function loginUser(req,res){
 
     const token = jwt.sign({
         id:user._id,
+        role: 'user' // Mark this login token as belonging to a user account.
     },process.env.JWT_TOKEN)
 
     res.cookie("token",token);
@@ -102,7 +154,7 @@ async function foodPartnerRegister(req,res){
     })
 
     if(checkFoodPartner){
-        res.status(400).json({
+        return res.status(400).json({
             message:"Food Partner account found"
         })
     }
@@ -120,6 +172,7 @@ async function foodPartnerRegister(req,res){
 
     const token = jwt.sign({
         id:foodPartner._id,
+        role: 'foodPartner' // Mark this login token as belonging to a partner account.
     },process.env.JWT_TOKEN);
 
     res.cookie("token",token);
@@ -145,7 +198,7 @@ async function foodPartnerLogin(req,res){
     })
 
     if(!foodPartner){
-        res.status(400).json({
+        return res.status(400).json({
             message:"food partner account not found"
         })
     }
@@ -153,13 +206,14 @@ async function foodPartnerLogin(req,res){
     const isPasswordValid = await bcrypt.compare(password,foodPartner.password);
 
     if(!isPasswordValid){
-        res.status(400).json({
+        return res.status(400).json({
             message:"invalid password"
         })
     }
     
     const token = jwt.sign({
-        id:foodPartner._id
+        id:foodPartner._id, // Identify the partner account stored in this session.
+        role: 'foodPartner' // Prevent partner sessions from being treated as user sessions.
     },process.env.JWT_TOKEN);
 
     res.cookie("token",token);
@@ -188,6 +242,8 @@ export default {
     registerUser,
     loginUser,
     logoutUser,
+    getUserLikes,
+    updateUserProfile,
     foodPartnerRegister,
     foodPartnerLogin,
     foodPartnerLogout

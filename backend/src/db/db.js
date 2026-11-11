@@ -1,13 +1,15 @@
 import mongoose from "mongoose"
 
 function connectDB(){
-    mongoose.connect(process.env.MONGODB_URI)
-    .then(()=>{
-        console.log("mongodb connected")
-    })
-    .catch((err)=>{
-        console.log("mongoDB err",err)
-    })
+    return mongoose.connect(process.env.MONGODB_URI)
+        .then(() => {
+            console.log("mongodb connected");
+            return mongoose.connection;
+        })
+        .catch((error) => {
+            console.error("MongoDB connection failed:", error.name, error.code ?? "");
+            throw error;
+        });
 };
 
 export default connectDB;

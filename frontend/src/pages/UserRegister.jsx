@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../styles/auth.css';
 import axios from 'axios'
@@ -9,6 +9,42 @@ import { useNavigate } from 'react-router-dom';
 
 const UserRegister = ()=>{
   const navigate = useNavigate();
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSubmitting(true);
+
+    try {
+      const fullName = e.target.fullName.value;
+      const email = e.target.email.value;
+      const password = e.target.password.value;
+
+      await axios.post("http://localhost:3000/api/auth/user/register", {
+        fullName,
+        email,
+        password
+      }, {
+        withCredentials: true
+      });
+
+      navigate('/');
+    } catch (requestError) {
+      const responseData = requestError.response?.data;
+      const diagnostic = responseData?.diagnostic;
+      const diagnosticText = diagnostic
+        ? ` (${diagnostic.name}${diagnostic.code ? `, code ${diagnostic.code}` : ''})`
+        : '';
+      setError(responseData?.message
+        ? `${responseData.message}${diagnosticText}`
+        : 'Could not create your account. Check the backend and database connection.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="auth-page">
       <div className="auth-card">
@@ -19,55 +55,29 @@ const UserRegister = ()=>{
         </div>
        
 
-        <form className="auth-form" 
-        onSubmit={
-         async (e)=>{
-            e.preventDefault();
-            const fullName = e.target.fullName.value;
-            const email = e.target.email.value;
-            const password = e.target.password.value;
-            console.log(fullName);
-            const response = await axios.post("http://localhost:3000/api/auth/user/register",
-              {
-                fullName,
-                email,
-                password
-              },
-              {
-                withCredentials:true
-              }
-            );
-
-            console.log(response.data);
-
-            navigate('/');
-            
-            // console.log(fullname);
-            // console.log(email);
-            // console.log(password);
-          }
-
-        }>
+        <form className="auth-form" onSubmit={handleSubmit}>
           <div className="field">
             <label>Full name</label>
-            <input type="text" placeholder="John Doe" id="fullName" name='fullName' />
+            <input type="text" placeholder="John Doe" id="fullName" name='fullName' required />
           </div>
 
           <div className="field">
             <label>Email</label>
-            <input type="email" placeholder="you@example.com" id='email' name = 'email' />
+            <input type="email" placeholder="you@example.com" id='email' name = 'email' required />
           </div>
 
           <div className="field">
             <label>Password</label>
-            <input type="password" placeholder="Create a password" id = 'password' name='password' />
+            <input type="password" placeholder="Create a password" id = 'password' name='password' required />
           </div>
 
           <div className="divider" />
 
+          {error && <p className="small" role="alert">{error}</p>}
+
           <div className="actions">
-            <button className="btn" type="submit">Create account</button>
-            <button className="btn secondary" type="button">Sign in</button>
+            <button className="btn" type="submit" disabled={submitting}>{submitting ? 'Creating…' : 'Create account'}</button>
+            <Link className="btn secondary" to="/user/login">Sign in</Link>
           </div>
 
           <div className="small">By creating an account you agree to our terms and privacy policy.</div>

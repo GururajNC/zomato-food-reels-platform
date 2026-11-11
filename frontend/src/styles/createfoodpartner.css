@@ -7,10 +7,15 @@
   display:flex;
   align-items:flex-start;
   justify-content:center;
-  padding:20px 14px 40px;
+  padding:82px 14px 40px;
   color:var(--text);
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
 }
+.partner-workspace-nav { position:fixed; z-index:10; top:0; left:0; right:0; height:58px; box-sizing:border-box; padding:0 20px; display:flex; align-items:center; justify-content:space-between; background:#0b1220; border-bottom:1px solid var(--border) }
+.partner-workspace-nav a { color:var(--text); text-decoration:none; font-size:14px }
+.upload-message,.upload-error { padding:11px 13px; border-radius:10px; font-size:14px }
+.upload-message { color:#b8f4d1; background:rgba(16,185,129,.12) }
+.upload-error { color:#ffc1c1; background:rgba(239,68,68,.12) }
 
 .create-food-card{
   width:100%;

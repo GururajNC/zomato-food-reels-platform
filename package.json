@@ -1,12 +1,11 @@
 {
   "dependencies": {
-    "imagekit": "^6.0.0"
+    "imagekit": "^1.5.0"
   },
   "name": "zomato-mern",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "devDependencies": {},
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },

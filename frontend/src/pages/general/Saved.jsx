@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import '../../styles/reels.css'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
+import BottomNav from '../../components/BottomNav.jsx' // Reuse the app-wide evenly spaced bottom destinations.
 
 const Saved = () => {
   const [saved, setSaved] = useState([])
@@ -67,6 +68,7 @@ useEffect(() => {
           </div>
         ))}
       </div>
+      <BottomNav />{/* Keep Home, Saved, and Profile available from the saved page. */}
     </div>
   )
 }

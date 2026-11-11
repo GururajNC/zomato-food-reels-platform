@@ -8,8 +8,8 @@ const likeSchema = mongoose.Schema({
     },
     food :{
         type : mongoose.Schema.ObjectId,
-        ref: 'food',
-        require:true
+        ref : 'food',
+        require : true
     },
     
 },{

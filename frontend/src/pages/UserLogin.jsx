@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../styles/auth.css';
 import axios from 'axios'
 
 const UserLogin = ()=>{
   const navigate = useNavigate();
+  const [error, setError] = useState(''); // Show useful user sign-in errors beside the form.
+  const [submitting, setSubmitting] = useState(false); // Prevent repeated user sign-in requests.
   return (
     <div className="auth-page">
       <div className="auth-card">
@@ -18,21 +20,20 @@ const UserLogin = ()=>{
         onSubmit={
           async(e)=>{
             e.preventDefault();
+            setError(''); setSubmitting(true); // Begin the sign-in request and clear an older error.
             
             const email= e.target.email.value;
             const password=e.target.password.value;
 
-            const response = await axios.post("http://localhost:3000/api/auth/user/login",
+            try { await axios.post("http://localhost:3000/api/auth/user/login",
             {
               email,
               password
             },{
               withCredentials:true
             })
-            console.log(email);
-            console.log(password);
-            console.log(response.data);
             navigate("/")
+            } catch (requestError) { setError(requestError.response?.data?.message || 'Could not sign in. Check your details and try again.') } finally { setSubmitting(false) } // Keep errors visible and always restore the button.
             }
         }>
           <div className="field">
@@ -45,9 +46,10 @@ const UserLogin = ()=>{
             <input id='password' name='password' type="password" placeholder="Your password" />
           </div>
 
+          {error && <p className="small" role="alert">{error}</p>}{/* Explain why user authentication failed. */}
           <div className="actions">
-            <button className="btn" type="submit">Sign in</button>
-            <button className="btn secondary" type="button">Create account</button>
+            <button className="btn" type="submit" disabled={submitting}>{submitting ? 'Signing in…' : 'Sign in'}</button>
+            <Link className="btn secondary" to="/user/register">Create account</Link>
           </div>
 
           <div className="small">Forgot password? Contact support to reset it.</div>
