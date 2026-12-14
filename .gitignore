@@ -4,3 +4,4 @@ videos/
 uploads/
 *.mp4
 *.fdmdownload
+.DS_Store
