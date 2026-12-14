@@ -1,3 +1,4 @@
+import { API_URL } from '../../config.js'; // Backend base URL, configurable per environment.
 import React, { useEffect, useRef, useState } from 'react'
 import '../../styles/reels.css'
 import axios from "axios"
@@ -6,7 +7,7 @@ import BottomNav from '../../components/BottomNav.jsx' // Reuse the evenly space
 
 // useEffect(() => {
 
-//   axios.get(`http://localhost:3000/api/user/${id}`,{withCredentials:true})
+//   axios.get(`${API_URL}/api/user/${id}`,{withCredentials:true})
 
 // }, [id]);
 
@@ -46,7 +47,7 @@ const Home = () => {
     setReviews([]); // Clear the previous reel's reviews while the new request runs.
     setCommentError(''); // Clear errors from a previously opened dialog.
     try { // Fetch public comments and customer reviews together.
-      const [commentResponse, reviewResponse] = await Promise.all([axios.get(`http://localhost:3000/api/food/${item._id}/comments`), axios.get(`http://localhost:3000/api/food/${item._id}/reviews`)]); // Load both discussion lists for this food.
+      const [commentResponse, reviewResponse] = await Promise.all([axios.get(`${API_URL}/api/food/${item._id}/comments`), axios.get(`${API_URL}/api/food/${item._id}/reviews`)]); // Load both discussion lists for this food.
       setComments(commentResponse.data.comments || []); // Display persisted reel comments.
       setReviews(reviewResponse.data.reviews || []); // Display reviews from completed orders.
     } catch { // Show the same useful error if either discussion request fails.
@@ -60,7 +61,7 @@ const Home = () => {
     setCommentSending(true); // Disable the comment submit button while the API is writing.
     setCommentError(''); // Clear an earlier error before retrying.
     try { // Save the comment and append the server response immediately.
-      const { data } = await axios.post(`http://localhost:3000/api/food/${commentItem._id}/comments`, { body: commentDraft }, { withCredentials: true }); // Post the comment with the user's session.
+      const { data } = await axios.post(`${API_URL}/api/food/${commentItem._id}/comments`, { body: commentDraft }, { withCredentials: true }); // Post the comment with the user's session.
       setComments((current) => [data.comment, ...current]); // Show the saved comment at the top of the list.
       setCommentDraft(''); // Clear the input after a successful post.
       setVideos((current) => current.map((food) => food._id === commentItem._id ? { ...food, commentsCount: (food.commentsCount || 0) + 1 } : food)); // Update the count shown under the reel.
@@ -72,9 +73,9 @@ const Home = () => {
   } // Finish posting a reel comment.
 
   useEffect(() => { // Identify whether this browser has a user or partner session.
-    axios.get('http://localhost:3000/api/auth/user/me', { withCredentials: true }) // Try the user session first.
+    axios.get(`${API_URL}/api/auth/user/me`, { withCredentials: true }) // Try the user session first.
       .then(({ data }) => setAccount({ type: 'user', ...data.user })) // Store the signed-in user's public details.
-      .catch(() => axios.get('http://localhost:3000/api/auth/foodpartner/me', { withCredentials: true }) // If not a user, check for a partner session.
+      .catch(() => axios.get(`${API_URL}/api/auth/foodpartner/me`, { withCredentials: true }) // If not a user, check for a partner session.
         .then(({ data }) => setAccount({ type: 'partner', ...data.foodPartner })) // Store the partner's public details.
         .catch(() => setAccount(null))) // Treat missing sessions as a signed-out visitor.
   }, []) // Run the account check once when the feed opens.
@@ -84,9 +85,9 @@ const Home = () => {
     const partnerIds = [...new Set(videos.map((item) => item.foodPartner).filter(Boolean).map(String))] // Query each partner once.
     Promise.all(partnerIds.map(async (id) => { // Load the public count for each partner in parallel.
       try { // Keep a missing partner profile from breaking the other reel follow counts.
-      const countResponse = await axios.get(`http://localhost:3000/api/food-partner/followers/${id}`) // Fetch the public follower count.
+      const countResponse = await axios.get(`${API_URL}/api/food-partner/followers/${id}`) // Fetch the public follower count.
       if (account?.type !== 'user') return [id, { following: false, ...countResponse.data }] // Visitors can see counts but need a user account to follow.
-      const statusResponse = await axios.get(`http://localhost:3000/api/food-partner/follow-status/${id}`, { withCredentials: true }) // Fetch the signed-in user's follow state.
+      const statusResponse = await axios.get(`${API_URL}/api/food-partner/follow-status/${id}`, { withCredentials: true }) // Fetch the signed-in user's follow state.
       return [id, statusResponse.data] // Return both follow state and current count.
       } catch { return [id, null] } // Keep the reel usable if one partner lookup fails.
     })) // Finish all partner lookups.
@@ -96,7 +97,7 @@ const Home = () => {
   async function togglePartnerFollow(partnerId) { // Follow or unfollow a partner from a reel.
     if (account?.type !== 'user') return navigate('/user/login') // Ask visitors and partners to sign in as users first.
     try { // Catch server errors so a failed click does not break the feed.
-      const { data } = await axios.post(`http://localhost:3000/api/food-partner/follow/${partnerId}`, {}, { withCredentials: true }) // Toggle the stored follow record.
+      const { data } = await axios.post(`${API_URL}/api/food-partner/follow/${partnerId}`, {}, { withCredentials: true }) // Toggle the stored follow record.
       setFollowStates((previous) => ({ ...previous, [partnerId]: data })) // Update the button and count immediately.
       setActionError('') // Clear an earlier action error after success.
     } catch { // Handle a failed follow request.
@@ -106,7 +107,7 @@ const Home = () => {
 
   async function logout() { // End the session for the account currently shown in the header.
     const route = account?.type === 'partner' ? 'foodpartner' : 'user' // Select the matching logout endpoint.
-    await axios.get(`http://localhost:3000/api/auth/${route}/logout`, { withCredentials: true }) // Clear the shared sign-in cookie.
+    await axios.get(`${API_URL}/api/auth/${route}/logout`, { withCredentials: true }) // Clear the shared sign-in cookie.
     setAccount(null) // Update the header immediately after logout.
   } // Finish logout handling.
 
@@ -117,7 +118,7 @@ const Home = () => {
     setOrdering(true) // Disable the submit control while the API saves the order.
     setOrderError('') // Clear an earlier checkout error.
     try { // Handle success and API failures without losing the feed.
-      await axios.post('http://localhost:3000/api/food/orders', { foodId: orderItem._id, quantity: form.get('quantity'), deliveryAddress: form.get('deliveryAddress'), phone: form.get('phone'), note: form.get('note') }, { withCredentials: true }) // Create an order linked to this reel and partner.
+      await axios.post(`${API_URL}/api/food/orders`, { foodId: orderItem._id, quantity: form.get('quantity'), deliveryAddress: form.get('deliveryAddress'), phone: form.get('phone'), note: form.get('note') }, { withCredentials: true }) // Create an order linked to this reel and partner.
       setOrderComplete(true) // Show confirmation only after the backend persisted the order.
     } catch (requestError) { // Read any validation message returned by the backend.
       setOrderError(requestError.response?.data?.message || 'Could not place your order. Please try again.') // Keep the customer informed.
@@ -143,7 +144,7 @@ const Home = () => {
             const viewKey = `viewed-reel-${foodId}`; // Keep a session key so scrolling back does not count another view.
             if (foodId && !sessionStorage.getItem(viewKey)) { // Count the first meaningful view for this browser session.
               sessionStorage.setItem(viewKey, '1'); // Mark it before the request to prevent duplicate increments.
-              axios.post(`http://localhost:3000/api/food/${foodId}/view`).then(({ data }) => setVideos((current) => current.map((food) => food._id === foodId ? { ...food, viewsCount: data.viewsCount } : food))).catch(() => {}); // Update partner analytics without interrupting playback.
+              axios.post(`${API_URL}/api/food/${foodId}/view`).then(({ data }) => setVideos((current) => current.map((food) => food._id === foodId ? { ...food, viewsCount: data.viewsCount } : food))).catch(() => {}); // Update partner analytics without interrupting playback.
             } // Finish one-time view tracking.
           } else {
             try {
@@ -169,7 +170,7 @@ const Home = () => {
   }, [visibleVideos])
 
   useEffect(()=>{
-    axios.get("http://localhost:3000/api/food",{withCredentials :true})
+    axios.get(`${API_URL}/api/food`,{withCredentials :true})
     .then(response=>{
       setVideos(Array.isArray(response.data.foodItems) ? response.data.foodItems : [])
     })
@@ -190,7 +191,7 @@ const Home = () => {
 
   async function toggleSave(item){
    const response = await axios.post(
-    "http://localhost:3000/api/food/save",
+    `${API_URL}/api/food/save`,
     { foodId: item._id }, 
     { withCredentials: true }
   )
@@ -218,7 +219,7 @@ async function handleLike(item) {
 
     // console.log(item._id);
     const response = await axios.post(
-      "http://localhost:3000/api/food/like",
+      `${API_URL}/api/food/like`,
       { foodId: item._id },
       { withCredentials: true }
     );

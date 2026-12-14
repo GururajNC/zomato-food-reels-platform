@@ -1,3 +1,4 @@
+import { API_URL } from '../../config.js'; // Backend base URL, configurable per environment.
 import React, { useEffect, useState } from 'react'; // Import React hooks for loading dashboard analytics.
 import axios from 'axios'; // Fetch account-specific statistics from the protected API.
 
@@ -6,7 +7,7 @@ export default function PartnerDashboard() { // Summarize reel reach, engagement
   const [error, setError] = useState(''); // Show a readable analytics loading error.
 
   useEffect(() => { // Load partner statistics when the studio opens.
-    axios.get('http://localhost:3000/api/food-partner/dashboard', { withCredentials: true }) // Authenticate and request only this partner's stats.
+    axios.get(`${API_URL}/api/food-partner/dashboard`, { withCredentials: true }) // Authenticate and request only this partner's stats.
       .then(({ data }) => setStats(data.stats)) // Display the returned reel and order totals.
       .catch(() => setError('Partner stats are unavailable until the backend connects.')) // Explain why analytics are missing.
   }, []); // Fetch the current totals once per studio visit.

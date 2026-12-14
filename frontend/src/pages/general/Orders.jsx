@@ -1,3 +1,4 @@
+import { API_URL } from '../../config.js'; // Backend base URL, configurable per environment.
 import React, { useEffect, useState } from 'react'; // Import React and hooks for the order history page.
 import axios from 'axios'; // Send authenticated order requests to the backend.
 import { Link } from 'react-router-dom'; // Provide navigation back to reels and profiles.
@@ -5,7 +6,7 @@ import BottomNav from '../../components/BottomNav.jsx'; // Keep the shared botto
 import '../../styles/reels.css'; // Reuse the application's dark account styling.
 import NotificationPanel from '../../components/NotificationPanel.jsx'; // Show live order-status notifications in the user's order history.
 
-const API = 'http://localhost:3000/api/food/orders'; // Keep customer order history on the food API.
+const API = `${API_URL}/api/food/orders`; // Keep customer order history on the food API.
 
 function OrderReviewForm({ order, onSaved }) { // Let a customer review only a completed order.
   const [rating, setRating] = useState(order.rating || 5); // Preselect the saved rating or a five-star starting value.

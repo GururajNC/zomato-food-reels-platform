@@ -1,8 +1,9 @@
+import { API_URL } from '../../config.js'; // Backend base URL, configurable per environment.
 import React, { useEffect, useState } from 'react'; // Import React and hooks for incoming-order state.
 import axios from 'axios'; // Load orders and update status through the partner API.
 import NotificationPanel from '../../components/NotificationPanel.jsx'; // Show new-order notifications in the partner's inbox.
 
-const API = 'http://localhost:3000/api/food-partner/orders'; // Keep partner order actions on their protected API route.
+const API = `${API_URL}/api/food-partner/orders`; // Keep partner order actions on their protected API route.
 const NEXT_STATUSES = ['accepted', 'preparing', 'out_for_delivery', 'completed', 'rejected']; // List statuses a partner may choose.
 
 export default function PartnerOrders() { // Render and manage incoming orders for the signed-in partner.

@@ -1,3 +1,4 @@
+import { API_URL } from '../../config.js'; // Backend base URL, configurable per environment.
 import React, { useEffect, useState } from 'react'
 import '../../styles/reels.css'
 import { Link } from 'react-router-dom'
@@ -9,7 +10,7 @@ const Saved = () => {
 
 useEffect(() => {
   axios
-    .get("http://localhost:3000/api/food/save", { withCredentials: true })
+    .get(`${API_URL}/api/food/save`, { withCredentials: true })
     .then(response => {
 
       const savedFoods = response.data.savedFoods
@@ -35,7 +36,7 @@ useEffect(() => {
 
   const remove = async (id) => {
     const response = await axios.post(
-    "http://localhost:3000/api/food/save",
+    `${API_URL}/api/food/save`,
     { foodId: id }, 
     { withCredentials: true }
   )

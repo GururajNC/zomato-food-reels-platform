@@ -1,3 +1,4 @@
+import { API_URL } from '../../config.js'; // Backend base URL, configurable per environment.
 import React, { useEffect, useState } from 'react'; // Import React and state hooks for the partner profile.
 import '../../styles/them.css'; // Keep the existing partner profile theme.
 import '../../styles/reels.css'; // Reuse the shared app navigation and reel cards.
@@ -16,8 +17,8 @@ const Profile = () => { // Render a food partner's public profile and reels.
 
   useEffect(() => { // Load the partner profile and this user's follow state.
     Promise.all([ // Load partner details and follow state together.
-      axios.get(`http://localhost:3000/api/food-partner/${id}`, { withCredentials: true }), // Fetch profile details and reels.
-      axios.get(`http://localhost:3000/api/food-partner/follow-status/${id}`, { withCredentials: true }).catch(() => null), // Check follow state when a user is signed in.
+      axios.get(`${API_URL}/api/food-partner/${id}`, { withCredentials: true }), // Fetch profile details and reels.
+      axios.get(`${API_URL}/api/food-partner/follow-status/${id}`, { withCredentials: true }).catch(() => null), // Check follow state when a user is signed in.
     ]).then(([profileResponse, followResponse]) => { // Apply both API results to the page.
       const partner = profileResponse.data.foodPartner; // Extract the public partner record.
       setProfile(partner); // Display name, address, and follower count.
@@ -30,7 +31,7 @@ const Profile = () => { // Render a food partner's public profile and reels.
 
   async function handleFollow() { // Toggle following for the displayed food partner.
     try { // Send the follow request using the current user session.
-      const { data } = await axios.post(`http://localhost:3000/api/food-partner/follow/${id}`, {}, { withCredentials: true }); // Toggle the saved follow record.
+      const { data } = await axios.post(`${API_URL}/api/food-partner/follow/${id}`, {}, { withCredentials: true }); // Toggle the saved follow record.
       setFollowing(data.following); // Update the button label.
       setProfile((current) => ({ ...current, followersCount: data.followersCount })); // Update the follower count from the server.
     } catch { // Handle visitors without a user login or a failed request.

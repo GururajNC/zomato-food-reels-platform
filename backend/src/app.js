@@ -11,11 +11,19 @@ dotenv.config();
 
 
 
+// Browsers allowed to call the API with cookies: local dev plus CLIENT_URL (comma-separated, e.g. your Vercel URL).
+const allowedOrigins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    ...(process.env.CLIENT_URL || "").split(",").map((url) => url.trim().replace(/\/+$/, "")).filter(Boolean)
+];
+
 const app = express();
+app.set("trust proxy", 1); // Hosts like Render terminate HTTPS at a proxy; trust it so secure cookies work.
 app.use(express.json());
 app.use(cookies());
 app.use(cors({
-    origin : ["http://localhost:5173", "http://127.0.0.1:5173"],
+    origin : allowedOrigins,
     credentials : true
 }))
 // This is the default and can be omitted

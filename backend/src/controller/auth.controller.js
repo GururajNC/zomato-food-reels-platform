@@ -5,6 +5,22 @@ import foodPartnerModel from "../models/foodPartner.model.js";
 import likeModel from "../models/like.model.js";
 import storageService from "../services/file.storage.service.js";
 
+const SESSION_TTL = "7d"; // Sign-in sessions expire after a week.
+const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // Keep the cookie lifetime in step with the token.
+
+function sessionCookieOptions() { // Cross-site cookies need SameSite=None + Secure in production (frontend and API on different domains).
+    const isProduction = process.env.NODE_ENV === "production";
+    return { httpOnly: true, secure: isProduction, sameSite: isProduction ? "none" : "lax", path: "/" };
+}
+
+function setSessionCookie(res, token) { // Store the signed session token in a protected cookie.
+    res.cookie("token", token, { ...sessionCookieOptions(), maxAge: SESSION_MAX_AGE_MS });
+}
+
+function clearSessionCookie(res) { // Clearing must use the same attributes the cookie was set with.
+    res.clearCookie("token", sessionCookieOptions());
+}
+
 async function getUserLikes(req, res) { // Return this user's liked reel records for the profile page.
     const likes = await likeModel.find({ user: req.user._id }).sort({ createdAt: -1 }).populate('food'); // Load liked foods newest first and replace IDs with food data.
     return res.json({ likedFoods: likes.filter((like) => like.food).map((like) => like.food) }); // Ignore deleted food records and return only usable reels.
@@ -60,9 +76,9 @@ async function registerUser(req,res){
         const token = jwt.sign({
             id: user._id, // Identify the account stored in this signed-in session.
             role: 'user' // Prevent the session from being mistaken for a food partner.
-        },process.env.JWT_TOKEN);
+        }, process.env.JWT_TOKEN, { expiresIn: SESSION_TTL });
 
-        res.cookie("token",token);
+        setSessionCookie(res, token);
         console.info("[auth] user registration succeeded");
 
         res.status(201).json({
@@ -123,9 +139,9 @@ async function loginUser(req,res){
     const token = jwt.sign({
         id:user._id,
         role: 'user' // Mark this login token as belonging to a user account.
-    },process.env.JWT_TOKEN)
+    }, process.env.JWT_TOKEN, { expiresIn: SESSION_TTL })
 
-    res.cookie("token",token);
+    setSessionCookie(res, token);
 
     return res.status(200).json({
         message:"user logged in successfully",
@@ -139,7 +155,7 @@ async function loginUser(req,res){
 }
 
 async function logoutUser(req,res) {
-    res.clearCookie("token");
+    clearSessionCookie(res);
     res.status(200).json({
         message:"user successfully logged out"
     })
@@ -173,9 +189,9 @@ async function foodPartnerRegister(req,res){
     const token = jwt.sign({
         id:foodPartner._id,
         role: 'foodPartner' // Mark this login token as belonging to a partner account.
-    },process.env.JWT_TOKEN);
+    }, process.env.JWT_TOKEN, { expiresIn: SESSION_TTL });
 
-    res.cookie("token",token);
+    setSessionCookie(res, token);
 
     res.status(200).json({
         message:"food partner account has been created",
@@ -214,9 +230,9 @@ async function foodPartnerLogin(req,res){
     const token = jwt.sign({
         id:foodPartner._id, // Identify the partner account stored in this session.
         role: 'foodPartner' // Prevent partner sessions from being treated as user sessions.
-    },process.env.JWT_TOKEN);
+    }, process.env.JWT_TOKEN, { expiresIn: SESSION_TTL });
 
-    res.cookie("token",token);
+    setSessionCookie(res, token);
 
     res.status(200).json({
         message:"food partner account log in successfull",
@@ -231,7 +247,7 @@ async function foodPartnerLogin(req,res){
 
 async function foodPartnerLogout(req,res){
     
-    res.clearCookie("token");
+    clearSessionCookie(res);
     res.status(200).json({
         message:"food partner logged out successfully"
     })

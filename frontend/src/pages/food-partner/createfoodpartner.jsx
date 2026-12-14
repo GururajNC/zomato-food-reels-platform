@@ -1,3 +1,4 @@
+import { API_URL } from '../../config.js'; // Backend base URL, configurable per environment.
 import React, { useEffect, useState } from 'react'
 import '../../styles/theme.css'
 import '../../styles/createfoodpartner.css'
@@ -20,7 +21,7 @@ const CreateFoodPartner = () => {
   const [checkingPartner, setCheckingPartner] = useState(true) // Avoid flashing the upload form before role validation finishes.
 
   useEffect(() => { // Verify the current account before exposing reel publishing.
-    axios.get('http://localhost:3000/api/auth/foodpartner/me', { withCredentials: true }) // Ask the backend to validate the partner cookie.
+    axios.get(`${API_URL}/api/auth/foodpartner/me`, { withCredentials: true }) // Ask the backend to validate the partner cookie.
       .then(() => setPartnerReady(true)) // Allow the upload workspace only for a partner session.
       .catch(() => setPartnerReady(false)) // Keep user accounts and visitors out of partner publishing.
       .finally(() => setCheckingPartner(false)) // Finish the role check whether it succeeds or fails.
@@ -53,7 +54,7 @@ const CreateFoodPartner = () => {
 
     setSubmitting(true)
     try {
-      await axios.post('http://localhost:3000/api/food/', form, { withCredentials: true })
+      await axios.post(`${API_URL}/api/food/`, form, { withCredentials: true })
       setName('')
       setDescription('')
       setPrice('') // Clear the price field after a reel was posted.

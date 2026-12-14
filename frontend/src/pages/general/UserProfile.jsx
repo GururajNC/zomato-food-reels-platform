@@ -1,10 +1,11 @@
+import { API_URL } from '../../config.js'; // Backend base URL, configurable per environment.
 import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 import { Link, useNavigate } from 'react-router-dom'
 import '../../styles/reels.css'
 import BottomNav from '../../components/BottomNav.jsx' // Reuse the shared Home, Saved, and Profile bar.
 
-const API = 'http://localhost:3000/api/auth'
+const API = `${API_URL}/api/auth`
 
 export default function UserProfile() {
   const [user, setUser] = useState(null)

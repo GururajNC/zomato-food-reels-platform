@@ -5,8 +5,9 @@ dotenv.config();
 
 try {
     await connectDB();
-    app.listen(3000, () => {
-        console.log("server is running on port :3000");
+    const port = process.env.PORT || 3000; // Hosting platforms assign the port through PORT.
+    app.listen(port, () => {
+        console.log(`server is running on port :${port}`);
     });
 } catch {
     console.error("Backend did not start because MongoDB is unavailable.");

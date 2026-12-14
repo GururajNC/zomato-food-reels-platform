@@ -1,3 +1,4 @@
+import { API_URL } from '../config.js'; // Backend base URL, configurable per environment.
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../styles/auth.css';
@@ -22,7 +23,7 @@ const UserRegister = ()=>{
       const email = e.target.email.value;
       const password = e.target.password.value;
 
-      await axios.post("http://localhost:3000/api/auth/user/register", {
+      await axios.post(`${API_URL}/api/auth/user/register`, {
         fullName,
         email,
         password

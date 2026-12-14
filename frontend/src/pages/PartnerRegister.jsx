@@ -1,3 +1,4 @@
+import { API_URL } from '../config.js'; // Backend base URL, configurable per environment.
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../styles/auth.css';
@@ -29,7 +30,7 @@ const PartnerRegister = ()=>{
     // console.log(password);
 
     try {
-      await axios.post("http://localhost:3000/api/auth/foodpartner/register",{
+      await axios.post(`${API_URL}/api/auth/foodpartner/register`,{
         name,email,address,phone,city,password
       },{
         withCredentials:true

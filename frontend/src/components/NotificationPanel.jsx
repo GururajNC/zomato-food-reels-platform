@@ -1,3 +1,4 @@
+import { API_URL } from '../config.js'; // Backend base URL, configurable per environment.
 import React, { useCallback, useEffect, useState } from 'react'; // Import React hooks for notification polling and updates.
 import axios from 'axios'; // Load notifications and mark them read through the API.
 
@@ -5,7 +6,7 @@ export default function NotificationPanel({ role }) { // Show order notification
   const [notifications, setNotifications] = useState([]); // Keep the most recent notifications for this account.
   const [unreadCount, setUnreadCount] = useState(0); // Show how many notifications still need attention.
   const [error, setError] = useState(''); // Explain notification errors without hiding the order page.
-  const endpoint = `http://localhost:3000/api/notifications/${role}`; // Choose the protected route for this account role.
+  const endpoint = `${API_URL}/api/notifications/${role}`; // Choose the protected route for this account role.
 
   const loadNotifications = useCallback(async () => { // Fetch the latest notifications for this account.
     try { // Update the notification panel when the backend is available.

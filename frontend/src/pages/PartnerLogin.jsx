@@ -1,3 +1,4 @@
+import { API_URL } from '../config.js'; // Backend base URL, configurable per environment.
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../styles/auth.css';
@@ -21,7 +22,7 @@ return (
         <form className="auth-form" onSubmit={async(e)=>{e.preventDefault(); setError(''); setSubmitting(true); // Start a visible, guarded partner sign-in attempt.
         const email=e.target.email.value;
         const password =e.target.password.value;
-        try { await axios.post("http://localhost:3000/api/auth/foodpartner/login",{
+        try { await axios.post(`${API_URL}/api/auth/foodpartner/login`,{
           email,
           password
         },{
